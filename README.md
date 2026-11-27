@@ -1,5 +1,6 @@
 # AVL VISION
 
+From my learning issue to project i faced issue understanding AVL tree and took help of agents to make soo.
 A small, interactive visualizer that shows how an AVL tree grows, balances, and rotates — one step at a time.
 
 You type in numbers. Java does the real AVL work, then hands the browser a list of snapshots. React turns those snapshots into a smooth animation. Nothing about the tree logic is faked in the frontend.
