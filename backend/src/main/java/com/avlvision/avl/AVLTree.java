@@ -1,5 +1,8 @@
 package com.avlvision.avl;
 
+import com.avlvision.tree.TreeEngine;
+import com.avlvision.tree.TreeType;
+
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -13,7 +16,12 @@ import java.util.Set;
  * Each node carries a permanent {@code insertionOrder}; rotations move the node object,
  * never its identity.</p>
  */
-public class AVLTree {
+public class AVLTree implements TreeEngine {
+
+    @Override
+    public TreeType type() {
+        return TreeType.AVL;
+    }
 
     /** Balance factor definition: BF = height(left) - height(right). */
     public static final class Node {

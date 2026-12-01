@@ -1,5 +1,7 @@
 /** Mirrors the JSON DTOs produced by the Java Spring Boot engine. */
 
+export type TreeType = 'AVL' | 'BST' | 'RED_BLACK' | 'B_TREE' | 'B_PLUS';
+
 export interface NodeDto {
   value: number;
   order: number;
@@ -7,6 +9,13 @@ export interface NodeDto {
   balanceFactor: number;
   left: NodeDto | null;
   right: NodeDto | null;
+  id: number;
+  keys: number[];
+  keyOrders: number[];
+  children: NodeDto[];
+  color: 'RED' | 'BLACK' | null;
+  leaf: boolean;
+  nextLeafId: number | null;
 }
 
 export interface Snapshot {
@@ -15,12 +24,13 @@ export interface Snapshot {
   phase: string;
   title: string;
   explanation: string;
-  rotationType: 'LL' | 'RR' | 'LR' | 'RL' | null;
+  rotationType: string | null;
   rotationStep: string | null;
   rotationTargetOrder: number | null;
-  rotationDirection: 'LEFT' | 'RIGHT' | null;
+  rotationDirection: string | null;
   root: NodeDto | null;
   highlightedOrders: number[];
+  highlightedNodeIds?: number[];
   insertedOrder: number | null;
   unbalancedOrder: number | null;
   rotationsSoFar: number;
@@ -34,7 +44,7 @@ export interface InsertRecord {
 
 export interface RotationRecord {
   number: number;
-  type: 'LL' | 'RR' | 'LR' | 'RL';
+  type: string;
   operation: string;
   unbalancedValue: number;
   unbalancedOrder: number;
@@ -55,6 +65,9 @@ export interface TreeState {
   postorder: number[];
   insertionHistory: InsertRecord[];
   rotationHistory: RotationRecord[];
+  treeType?: TreeType;
+  invariantLabel?: string;
+  invariantStatus?: string;
 }
 
 export interface OperationResult {
@@ -62,6 +75,30 @@ export interface OperationResult {
   message: string;
   steps: Snapshot[];
   state: TreeState;
+}
+
+export interface TreeExample {
+  tag: string;
+  title: string;
+  values: number[];
+  note: string;
+}
+
+export interface TreeDefinition {
+  id: TreeType;
+  name: string;
+  shortLabel: string;
+  tagline: string;
+  definition: string;
+  rules: string[];
+  searchComplexity: string;
+  insertComplexity: string;
+  deleteComplexity: string;
+  bestFor: string;
+  multiWay: boolean;
+  usesColors: boolean;
+  usesRotations: boolean;
+  examples: TreeExample[];
 }
 
 export type RotationCase = 'LL' | 'RR' | 'LR' | 'RL';

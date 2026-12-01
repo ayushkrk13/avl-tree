@@ -1,17 +1,23 @@
-import type { Snapshot, TreeState } from '../types';
+import type { Snapshot, TreeDefinition, TreeState } from '../types';
 
 interface HistoryPanelProps {
+  definition: TreeDefinition;
   state: TreeState;
   snapshot: Snapshot | null;
 }
 
-export function HistoryPanel({ state, snapshot }: HistoryPanelProps) {
+export function HistoryPanel({ definition, state, snapshot }: HistoryPanelProps) {
   const activeOrder = snapshot?.insertedOrder;
+  const logLabel = definition.multiWay
+    ? 'SPLIT & MERGE LOG'
+    : definition.usesColors
+      ? 'RECOLOR & ROTATION LOG'
+      : 'ROTATION HISTORY';
 
   return (
     <section className="panel history-panel">
       <div className="panel-title">
-        <span>06 / INSERTION &amp; ROTATION LOG</span>
+        <span>06 / INSERTION &amp; REBALANCE LOG</span>
         <span className="panel-title-rule" />
       </div>
 
@@ -19,7 +25,7 @@ export function HistoryPanel({ state, snapshot }: HistoryPanelProps) {
       <div className="table-wrap">
         <table className="data-table">
           <thead>
-            <tr><th>ORDER</th><th>NODE</th><th>OPERATION</th></tr>
+            <tr><th>ORDER</th><th>VALUE</th><th>STATUS</th></tr>
           </thead>
           <tbody>
             {state.insertionHistory.length === 0 && (
@@ -36,15 +42,24 @@ export function HistoryPanel({ state, snapshot }: HistoryPanelProps) {
         </table>
       </div>
 
-      <div className="subhead">ROTATION HISTORY <span>{state.rotations} TOTAL</span></div>
+      <div className="subhead">{logLabel} <span>{state.rotations} TOTAL</span></div>
       <div className="rotation-list">
-        {state.rotationHistory.length === 0 && <p className="muted">No rotations performed.</p>}
+        {state.rotationHistory.length === 0 && (
+          <p className="muted">
+            {definition.id === 'BST'
+              ? 'Plain BST never performs rotations.'
+              : 'No rebalancing actions yet.'}
+          </p>
+        )}
         {state.rotationHistory.map((rotation) => (
           <div key={rotation.number} className="rotation-row">
             <span className="rotation-number">{String(rotation.number).padStart(2, '0')}</span>
             <span className="type-badge type-badge-small">{rotation.type}</span>
             <span className="rotation-detail">
-              {rotation.description} · BF {rotation.balanceFactor > 0 ? '+' : ''}{rotation.balanceFactor} at {rotation.unbalancedValue}
+              {rotation.description}
+              {!definition.multiWay && !definition.usesColors
+                ? ` · BF ${rotation.balanceFactor > 0 ? '+' : ''}${rotation.balanceFactor} at ${rotation.unbalancedValue}`
+                : ''}
             </span>
           </div>
         ))}
